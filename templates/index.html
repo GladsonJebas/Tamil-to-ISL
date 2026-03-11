@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ta">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tamil to Sign Language</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        text-align: center;
+        background-color: #f4f4f9;
+        padding: 20px;
+      }
+      .container {
+        max-width: 800px;
+        margin: auto;
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      }
+      #video-player {
+        width: 100%;
+        max-width: 500px;
+        border-radius: 10px;
+        border: 5px solid #333;
+        margin-top: 20px;
+        background: #000;
+      }
+      .controls {
+        margin: 20px 0;
+      }
+      button {
+        padding: 12px 25px;
+        font-size: 16px;
+        cursor: pointer;
+        border: none;
+        border-radius: 5px;
+        transition: 0.3s;
+      }
+      #start-btn {
+        background-color: #28a745;
+        color: white;
+      }
+      #start-btn:hover {
+        background-color: #218838;
+      }
+      #status {
+        font-style: italic;
+        color: #666;
+        margin-top: 10px;
+      }
+      .transcript-box {
+        margin: 20px;
+        padding: 15px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        min-height: 50px;
+        background: #fafafa;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>தமிழ் → சைகை மொழி</h1>
+      <p>Click the button and speak in Tamil</p>
+
+      <div class="controls">
+        <button id="start-btn">🎙️ Start Speaking</button>
+      </div>
+
+      <div id="status">Ready...</div>
+
+      <div class="transcript-box">
+        <strong>Transcript:</strong> <span id="transcript">...</span>
+      </div>
+
+      <video id="video-player" controls>
+        <source src="" type="video/mp4" />
+        Your browser does not support the video tag.
+      </video>
+    </div>
+
+    <script>
+      const startBtn = document.getElementById("start-btn");
+      const status = document.getElementById("status");
+      const transcriptDisplay = document.getElementById("transcript");
+      const videoPlayer = document.getElementById("video-player");
+
+      // 1. Initialize Speech Recognition
+      const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+      const recognition = new SpeechRecognition();
+      recognition.lang = "ta-IN"; // Set language to Tamil
+
+      startBtn.onclick = () => {
+        recognition.start();
+        status.innerText = "Listening...";
+        startBtn.style.backgroundColor = "#dc3545";
+      };
+
+      recognition.onresult = (event) => {
+        const text = event.results[0][0].transcript;
+        transcriptDisplay.innerText = text;
+        status.innerText = "Processing translation...";
+        sendToBackend(text);
+      };
+
+      recognition.onspeechend = () => {
+        recognition.stop();
+        startBtn.style.backgroundColor = "#28a745";
+        status.innerText = "Speech ended.";
+      };
+
+      // 2. Communication with Flask Backend
+      async function sendToBackend(text) {
+        try {
+          const response = await fetch("/translate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: text }),
+          });
+          const data = await response.json();
+          console.log(data.videos);
+          playVideoSequence(data.videos);
+        } catch (error) {
+          console.error("Error:", error);
+          status.innerText = "Error connecting to server.";
+        }
+      }
+
+      // 3. Play Videos Sequentially
+      function playVideoSequence(videoList) {
+        if (videoList.length === 0) {
+          status.innerText = "No signs found for this sentence.";
+          return;
+        }
+
+        let currentIdx = 0;
+        status.innerText = "Playing signs...";
+
+        function playNext() {
+          if (currentIdx < videoList.length) {
+            // Flask serves everything in the 'static' folder at the '/static/' URL
+            videoPlayer.src = "/static/" + videoList[currentIdx];
+            videoPlayer.load();
+
+            // Use a promise to catch play errors
+            videoPlayer.play().catch((error) => {
+              console.error("Playback failed for:", videoPlayer.src, error);
+              currentIdx++; // Skip and try the next one
+              playNext();
+            });
+            currentIdx++;
+          }
+        }
+
+        videoPlayer.onended = playNext;
+        playNext(); // Start the first video
+      }
+    </script>
+  </body>
+</html>
