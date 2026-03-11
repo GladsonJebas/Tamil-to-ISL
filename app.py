@@ -14,11 +14,26 @@ LETTER_DIR = "static/letters"
 # A basic Dictionary Mapping (Tamil Word -> Filename)
 # In a real app, you would load this from a JSON file.
 SIGN_DICTIONARY = {
-    "வணக்கம்": "area.mp4",
-    "சாப்பிடு": "name.mp4",
-    "பள்ளி": "front.mp4",
-    "எங்கே": "fine.mp4",
-    "நன்றி": "front.mp4"
+    "பகுதி": "area.mp4",
+    "வா": "come.mp4",
+    "பெயர்": "name.mp4",
+    "முன்": "front.mp4",
+    "நன்றாக": "fine.mp4",
+    "நடனம்": "dance.mp4",
+    "செய்ய": "do.mp4",
+    "போ": "go.mp4",
+    "இங்கே": "here.mp4",
+    "எப்படி": "how.mp4",
+    "நான்": "I.mp4",
+    "போன்ற": "like.mp4",
+    "அன்பு": "love.mp4",
+    "நாளை": "tomorrow.mp4",
+    "நாங்கள்": "we.mp4",
+    "என்ன": "what.mp4",
+    "எப்போது": "when.mp4",
+    "எது": "which.mp4",
+    "நீ": "you.mp4",
+    "உங்கள்": "your.mp4",
 }
 
 # --- NLP LOGIC ---
